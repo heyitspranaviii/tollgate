@@ -15,7 +15,7 @@ CREATE TABLE WEBHOOK_events(
     PRIMARY KEY (provider,event_id)
 );
 
-CRAETE TABLE outbox(
+CREATE TABLE outbox(
     id BIGSERIAL PRIMARY KEY,
     order_id TEXT NOT NULL,
     kind TEXT NOT NULL,
