@@ -1,8 +1,9 @@
 import hmac, hashlib, json, random, sys, time, httpx
 import redis
 from app.config import REDIS_URL
+import os
 SECRET = "dev-secret"
-URL = "http://localhost:8000/webhooks/razorpay"
+URL = os.getenv("TARGET_URL", "http://localhost:8000/webhooks/razorpay")
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 500
 DROP = float(sys.argv[2]) if len(sys.argv) > 2 else 0.0
 DUP, REORDER = 0.2, 0.2
