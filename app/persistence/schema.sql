@@ -27,3 +27,13 @@ CREATE TABLE fulfilments(
     idempotency_key TEXT PRIMARY KEY,
     order_id TEXT NOT NULL
 );
+
+CREATE TABLE mismatches (
+    id             BIGSERIAL PRIMARY KEY,
+    order_id       TEXT NOT NULL,
+    our_state      TEXT NOT NULL,
+    provider_state TEXT NOT NULL,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    resolved       BOOLEAN NOT NULL DEFAULT FALSE,
+    UNIQUE (order_id, provider_state)
+);
