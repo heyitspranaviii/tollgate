@@ -37,3 +37,28 @@ CREATE TABLE mismatches (
     resolved       BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE (order_id, provider_state)
 );
+
+CREATE TABLE agent_runs (
+    id             BIGSERIAL PRIMARY KEY,
+    case_id        TEXT NOT NULL,
+    step           INT NOT NULL,
+    tool           TEXT NOT NULL,
+    args           JSONB,
+    result_preview TEXT,
+    tokens         INT NOT NULL DEFAULT 0,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE proposals (
+    id          BIGSERIAL PRIMARY KEY,
+    case_id     TEXT NOT NULL,
+    order_id    TEXT NOT NULL,
+    cause       TEXT NOT NULL,
+    explanation TEXT,
+    action      TEXT NOT NULL,
+    action_args JSONB,
+    status      TEXT NOT NULL DEFAULT 'pending',
+    result      TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    decided_at  TIMESTAMPTZ
+);

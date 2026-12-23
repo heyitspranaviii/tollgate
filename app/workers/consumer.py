@@ -1,5 +1,6 @@
 import json, sys, time, uuid
 import redis
+import os
 from app.ingestion.dedup import r
 from app.config import STREAM, GROUP
 from app.workers import locks
@@ -27,6 +28,7 @@ def handle(msg_id, fields):
     if token is None:
         return                                 # stays pending, retried next loop
     try:
+        time.sleep(float(os.getenv("WORK_MS","0"))/1000)
         process(event)
         r.xack(STREAM, GROUP, msg_id)          # ack only after commit
         r.hdel("retries", msg_id)
