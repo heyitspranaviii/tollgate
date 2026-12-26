@@ -3,6 +3,7 @@ import psycopg
 from app.config import DATABASE_URL
 from app.domain.events import make_event
 from app.ingestion.publisher import publish
+from app.observability.metrics import incr
 
 AFTER_S = int(os.getenv("REAPER_AFTER_S", "30"))
 MAX_TRIES = int(os.getenv("REAPER_MAX_TRIES", "3"))
@@ -22,4 +23,6 @@ def run_once():
            RETURNING provider, event_id, order_id, kind""", (MAX_TRIES, AFTER_S)).fetchall()
     for provider, event_id, order_id, kind in stuck:
         publish(make_event(provider, event_id, order_id, kind, {"source": "reaper"}))
+        if stuck:
+            incr("reaper_republished", len(stuck))
     return len(stuck)

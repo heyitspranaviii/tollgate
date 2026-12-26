@@ -4,6 +4,7 @@ from app.config import DATABASE_URL
 from app.domain.state_machine import KIND_TO_STATE
 from app.reconciliation.provider_client import list_orders
 from app.reconciliation.repair import repair
+from app.observability.metrics import incr
 
 # Ignore orders newer than this, so we don't "repair" events still in flight.
 GRACE_S = float(os.getenv("GRACE_S", "15"))
@@ -34,4 +35,6 @@ def run_once():
                 (order_id, have, want),
             )
             mismatched += 1
+            if repaired:
+                incr("repaired", repaired)
     return checked, repaired, mismatched
