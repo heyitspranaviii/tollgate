@@ -1,10 +1,10 @@
-CREATE TABLE ORDERS(
+CREATE TABLE orders(
     order_id TEXT PRIMARY KEY,
     state TEXT NOT NULL DEFAULT 'CREATED',
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE WEBHOOK_events(
+CREATE TABLE webhook_events(
     provider TEXT NOT NULL,
     event_id TEXT NOT NULL,
     order_id TEXT NOT NULL,
@@ -63,3 +63,7 @@ CREATE TABLE proposals (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     decided_at  TIMESTAMPTZ
 );
+
+-- benchmark baseline only
+CREATE TABLE naive_orders (order_id TEXT PRIMARY KEY, state TEXT);
+CREATE TABLE naive_fulfilments (id BIGSERIAL PRIMARY KEY, order_id TEXT);

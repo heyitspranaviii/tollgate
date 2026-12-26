@@ -1,7 +1,26 @@
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: postgresql://pwg:pwg@postgres:5432/pwg
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: on-failure
+
 services:
   redis:
     image: redis:7
+    command: redis-server --appendonly yes
     ports: ["6379:6379"]
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 10
+
   postgres:
     image: postgres:16
     environment:
@@ -10,4 +29,46 @@ services:
       POSTGRES_DB: pwg
     ports: ["5432:5432"]
     volumes:
+      - pgdata:/var/lib/postgresql/data
       - ./app/persistence/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pwg -d pwg"]
+      interval: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+
+  worker:
+    <<: *app
+    command: python -m app.workers.consumer
+    deploy:
+      replicas: 2
+
+  relay:
+    <<: *app
+    command: python -m app.fulfilment.outbox_relay
+    environment:
+      DATABASE_URL: postgresql://pwg:pwg@postgres:5432/pwg
+      REDIS_URL: redis://redis:6379/0
+      CRASH_RATE: "0.05"
+
+  scheduler:
+    <<: *app
+    command: python -m app.reconciliation.scheduler
+
+  agent:
+    <<: *app
+    command: python -m app.agents.worker
+    profiles: ["agent"]
+    environment:
+      DATABASE_URL: postgresql://pwg:pwg@postgres:5432/pwg
+      REDIS_URL: redis://redis:6379/0
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      STUCK_AFTER_S: "120"
+
+volumes:
+  pgdata:
+  redisdata:
