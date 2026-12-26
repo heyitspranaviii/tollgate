@@ -12,6 +12,7 @@ CREATE TABLE WEBHOOK_events(
     payload JSONB NOT NULL,
     status TEXT NOT NULL DEFAULT 'received',
     received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    reaper_tries INT NOT NULL DEFAULT 0,
     PRIMARY KEY (provider,event_id)
 );
 

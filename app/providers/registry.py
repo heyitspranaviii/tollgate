@@ -1,3 +1,3 @@
-from app.providers import razorpay
+from app.providers import razorpay, cashfree
 
-PROVIDERS = {"razorpay": razorpay}
+PROVIDERS = {"razorpay": razorpay,"cashfree":cashfree}

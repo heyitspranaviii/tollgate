@@ -14,11 +14,9 @@ from app.reconciliation import reaper
 
 def clean():
     pg.execute("DELETE FROM outbox WHERE order_id LIKE 'it_%'")
-    pg.execute("DELETE FROM webhook_events WHERE order_id LIKE 'it_%'")
+    pg.execute("DELETE FROM webhook_events WHERE order_id LIKE 'it_%' OR status = 'received'")
     pg.execute("DELETE FROM orders WHERE order_id LIKE 'it_%'")
-    for k in r.hkeys("reaper_tries"):
-        if k.startswith("razorpay:evt_it_"):
-            r.hdel("reaper_tries", k)
+    
     for msg_id, f in r.xrevrange("webhooks", count=500):
         if '"order_id": "it_' in f.get("data", ""):
             r.xdel("webhooks", msg_id)
