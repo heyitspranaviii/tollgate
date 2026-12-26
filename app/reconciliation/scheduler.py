@@ -9,7 +9,7 @@ while True:
     try:
         republished = reap()
         checked, repaired, mismatched = run_once()
-        print(f"recon: checked={checked} repaired={repaired} mismatched={mismatched}", f"reaper_republished={republished}"flush=True)
+        print(f"recon: checked={checked} repaired={repaired} mismatched={mismatched}" f"reaper_republished={republished}", flush=True)
     except Exception as e:
         print("recon error:", e, flush=True)
     time.sleep(INTERVAL_S)
