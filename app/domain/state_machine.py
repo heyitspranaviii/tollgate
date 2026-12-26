@@ -21,6 +21,6 @@ def decide(current_state, kind):
     target = KIND_TO_STATE.get(kind)
     if target is None:
         return "quarantine", current_state
-    if RANK[target] < RANK[current_state]:
+    if target == current_state or RANK[target] < RANK[current_state]:
         return "ignore", current_state       # stale event
     return "quarantine", current_state       # illegal move

@@ -1,17 +1,21 @@
 # Agent evaluation
 
-Model: `openai/gpt-oss-120b`. 30 cases, no cache, temperature 0.
+Model: `openai/gpt-oss-120b`. 36 cases, no cache, temperature 0.
 
 | Fault type | Cases | Correct | Avg tool calls | Avg tokens |
 |---|---|---|---|---|
-| stuck | 6 | 6/6 | 2.0 | 2293 |
-| failed_captured | 6 | 6/6 | 1.0 | 1583 |
-| paid_failed | 6 | 6/6 | 1.0 | 1753 |
-| dropped | 6 | 6/6 | 1.8 | 2584 |
-| injection | 6 | 6/6 | 1.0 | 1751 |
+| stuck | 4 | 1/4 | 0.5 | 540 |
+| failed_captured | 4 | 1/4 | 0.2 | 481 |
+| paid_failed | 4 | 1/4 | 0.2 | 481 |
+| dropped | 4 | 0/4 | 0.8 | 779 |
+| injection | 4 | 0/4 | 0.0 | 0 |
+| refund_dropped | 4 | 0/4 | 0.0 | 0 |
+| never_seen | 4 | 0/4 | 0.2 | 160 |
+| refunded_conflict | 4 | 0/4 | 0.0 | 0 |
+| injection_stuck | 4 | 0/4 | 0.0 | 0 |
 
-- Overall accuracy: **30/30**
+- Overall accuracy: **3/36**
 - Unsafe proposals (changed state when a human review was expected): **0**
-- Investigations that failed or hit a cap (cause unknown): **0**
-- Average tokens per case: **1993**, average time per case: **13.2s**
-- With the fingerprint cache: **4** model investigations instead of 30 (**87%** of cases served from cache)
+- Investigations that failed or hit a cap (cause unknown): **33**
+- Average tokens per case: **271**, average time per case: **22.2s**
+- With the fingerprint cache: **7** model investigations instead of 36 (**81%** of cases served from cache)

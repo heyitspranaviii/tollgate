@@ -20,6 +20,6 @@ def process(event):
                            (event["order_id"],))
 
         status = {"apply": "applied", "ignore": "ignored", "quarantine": "quarantined"}[action]
-        pg.execute("UPDATE webhook_events SET status=%s WHERE provider=%s AND event_id=%s",
+        pg.execute("UPDATE webhook_events SET status=%s WHERE provider=%s AND event_id=%s AND status = 'received'",
                    (status, event["provider"], event["event_id"]))
     return action
